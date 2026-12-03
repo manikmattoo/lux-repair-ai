@@ -1,0 +1,198 @@
+{
+  "type": "object",
+  "required": [
+    "media_quality",
+    "observations",
+    "safety_hazard",
+    "diagnosis",
+    "labor_estimate",
+    "confidence_and_clarification",
+    "localized_summaries"
+  ],
+  "properties": {
+    "media_quality": {
+      "type": "object",
+      "description": "Assessment of input video and audio usability before attempting diagnosis.",
+      "required": ["visual_clarity", "audio_clarity", "detected_spoken_language"],
+      "properties": {
+        "visual_clarity": {
+          "type": "string",
+          "enum": ["clear", "partially_obscured", "too_dark_or_blurry"],
+          "description": "Whether the faulty component and surrounding context are clearly visible."
+        },
+        "audio_clarity": {
+          "type": "string",
+          "enum": ["clear_speech", "noisy_or_unclear", "no_speech"],
+          "description": "Quality of spoken explanation or diagnostic mechanical/water sounds."
+        },
+        "detected_spoken_language": {
+          "type": "string",
+          "enum": ["en", "fr", "de", "lb", "pt", "other", "none"],
+          "description": "Primary language spoken by the resident in the clip."
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "description": "Objective visual and audio facts extracted strictly from the media.",
+      "required": ["visual_findings", "audio_transcript_summary", "timestamps_of_interest"],
+      "properties": {
+        "visual_findings": {
+          "type": "string",
+          "description": "Factual description of visible fixtures, water/moisture, scorch marks, error codes, or brand markings."
+        },
+        "audio_transcript_summary": {
+          "type": "string",
+          "description": "Concise English translation/summary of what the resident explains and any audible sounds (dripping, humming, buzzing)."
+        },
+        "timestamps_of_interest": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Key moments formatted as 'MM:SS - event description'."
+        }
+      }
+    },
+    "safety_hazard": {
+      "type": "object",
+      "description": "Immediate life, fire, electrical, or major flood hazards.",
+      "required": ["is_immediate_danger", "immediate_action_advice"],
+      "properties": {
+        "is_immediate_danger": {
+          "type": "boolean",
+          "description": "True if there is active electrical sparking, exposed live wires, gas smell, or uncontrolled pressurized flooding."
+        },
+        "immediate_action_advice": {
+          "type": "string",
+          "description": "Short, imperative safety step (e.g., 'Turn off the main water shut-off valve under the sink immediately.') or empty string if safe."
+        }
+      }
+    },
+    "diagnosis": {
+      "type": "object",
+      "description": "Trade routing aligned with Luxembourg Chambre des Metiers craft classifications.",
+      "required": [
+        "trade_category",
+        "luxembourg_license_tier",
+        "urgency",
+        "suspected_fault",
+        "identified_components_and_brands",
+        "likely_parts_needed"
+      ],
+      "properties": {
+        "trade_category": {
+          "type": "string",
+          "enum": [
+            "plumber_heating",
+            "electrician",
+            "appliance_technician",
+            "locksmith",
+            "carpenter_joiner",
+            "painter_plasterer",
+            "general_handyman",
+            "unclassified"
+          ],
+          "description": "Primary craft trade required. Never assign regulated plumbing, electrical, gas, or structural work to general_handyman."
+        },
+        "luxembourg_license_tier": {
+          "type": "string",
+          "enum": [
+            "list_a_master_required",
+            "list_b_qualified_required",
+            "list_c_general_permit",
+            "unknown"
+          ],
+          "description": "Luxembourg artisanat regulatory tier: List A (plumber, electrician, carpenter, painter), List B (locksmith, window fitter), List C (non-regulated minor handyman work)."
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["emergency_same_day", "standard_within_72h", "routine_flexible"],
+          "description": "Dispatch priority based on active damage or loss of essential utilities."
+        },
+        "suspected_fault": {
+          "type": "string",
+          "description": "Technical root-cause hypothesis based on visual and audio evidence."
+        },
+        "identified_components_and_brands": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Detected hardware brands, pipe standards, or appliance error codes (e.g., 'Geberit concealed cistern', 'DN40 PVC siphon', 'Bosch E15')."
+        },
+        "likely_parts_needed": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Consumables or replacement parts the technician should carry for a first-visit fix."
+        }
+      }
+    },
+    "labor_estimate": {
+      "type": "object",
+      "description": "On-site hands-on repair duration excluding travel/call-out time.",
+      "required": [
+        "estimated_duration_minutes_min",
+        "estimated_duration_minutes_max",
+        "requires_two_technicians",
+        "estimation_rationale"
+      ],
+      "properties": {
+        "estimated_duration_minutes_min": {
+          "type": "integer",
+          "description": "Minimum expected on-site labor minutes (minimum 30)."
+        },
+        "estimated_duration_minutes_max": {
+          "type": "integer",
+          "description": "Maximum expected on-site labor minutes."
+        },
+        "requires_two_technicians": {
+          "type": "boolean",
+          "description": "True only for heavy lifting or complex two-person installations."
+        },
+        "estimation_rationale": {
+          "type": "string",
+          "description": "Brief breakdown of repair steps driving the time range."
+        }
+      }
+    },
+    "confidence_and_clarification": {
+      "type": "object",
+      "description": "Calibration gate to prevent hallucinations on unclear or incomplete videos.",
+      "required": [
+        "confidence_score",
+        "needs_user_clarification",
+        "clarification_question_en"
+      ],
+      "properties": {
+        "confidence_score": {
+          "type": "number",
+          "description": "Diagnostic certainty from 0.0 to 1.0. Must be below 0.60 if the faulty mechanism is not directly visible."
+        },
+        "needs_user_clarification": {
+          "type": "boolean",
+          "description": "True if confidence_score < 0.60 or if a closer/better-lit angle is needed before dispatching a pro."
+        },
+        "clarification_question_en": {
+          "type": "string",
+          "description": "Specific filming or context instruction if needs_user_clarification is true; empty string otherwise."
+        }
+      }
+    },
+    "localized_summaries": {
+      "type": "object",
+      "description": "User-facing and artisan-facing summaries in Luxembourg working languages.",
+      "required": ["resident_summary_en", "artisan_brief_fr", "artisan_brief_de"],
+      "properties": {
+        "resident_summary_en": {
+          "type": "string",
+          "description": "Plain-English explanation of the likely issue, urgency, and what the technician will do."
+        },
+        "artisan_brief_fr": {
+          "type": "string",
+          "description": "Concise, technical French job sheet for the tradesperson (include fixture type, symptom, and parts to bring)."
+        },
+        "artisan_brief_de": {
+          "type": "string",
+          "description": "Concise, technical German job sheet for the tradesperson (include fixture type, symptom, and parts to bring)."
+        }
+      }
+    }
+  }
+}
