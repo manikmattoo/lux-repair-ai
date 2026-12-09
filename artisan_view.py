@@ -14,7 +14,7 @@ def render_artisan_dashboard() -> None:
 
     all_orders = db.get_work_orders()
 
-    # Top KPI strip
+    # Top KPI strip (2x2 grid for mobile screens)
     new_count = sum(1 for o in all_orders if o["status"] == "New")
     quoted_count = sum(1 for o in all_orders if o["status"] == "Quoted")
     scheduled_count = sum(1 for o in all_orders if o["status"] == "Scheduled")
@@ -24,13 +24,13 @@ def render_artisan_dashboard() -> None:
         if o["status"] in ("Quoted", "Scheduled", "Completed")
     )
 
-	r1c1, r1c2 = st.columns(2)
-	r1c1.metric("New Requests", new_count)
-	r1c2.metric("Quoted (Devis Sent)", quoted_count)
+    r1c1, r1c2 = st.columns(2)
+    r1c1.metric("New Requests", new_count)
+    r1c2.metric("Quoted (Devis Sent)", quoted_count)
 
-	r2c1, r2c2 = st.columns(2)
-	r2c1.metric("Scheduled Jobs", scheduled_count)
-	r2c2.metric("Pipeline (TTC)", f"€{pipeline_eur:,.0f}")
+    r2c1, r2c2 = st.columns(2)
+    r2c1.metric("Scheduled Jobs", scheduled_count)
+    r2c2.metric("Pipeline (TTC)", f"€{pipeline_eur:,.0f}")
 
     # Filter bar
     f1, f2 = st.columns(2)
