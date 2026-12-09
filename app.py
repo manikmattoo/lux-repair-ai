@@ -132,5 +132,8 @@ else:
                 tmp.write(video_file.getvalue())
                 temp_path = tmp.name
 
-            result = analyze_video(temp_path, user_notes)
-            os.remove(temp
+          result = analyze_video(temp_path, user_notes)
+            os.remove(temp_path)
+
+        st.session_state["triage_result"] = result
+        st.session_state["triage_thumb"] = thumb_b64
