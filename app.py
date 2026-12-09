@@ -18,6 +18,21 @@ from booking_flow import (
 
 # 1. Page config & database startup (must be first Streamlit call)
 st.set_page_config(page_title="LuxFix AI — Home Repair Triage", layout="centered")
+st.markdown(
+    """
+    <style>
+    .stButton > button, .stFormSubmitButton > button {
+        min-height: 44px;
+        font-weight: 600;
+    }
+    div[data-testid="stExpander"] pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 db.init_db()
 
 # 2. Load API key (local .env first, Streamlit Cloud Secrets fallback) and prompt files

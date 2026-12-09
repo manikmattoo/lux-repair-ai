@@ -24,11 +24,13 @@ def render_artisan_dashboard() -> None:
         if o["status"] in ("Quoted", "Scheduled", "Completed")
     )
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("New", new_count)
-    m2.metric("Quoted", quoted_count)
-    m3.metric("Scheduled", scheduled_count)
-    m4.metric("Pipeline (TTC)", f"€{pipeline_eur:,.0f}")
+	r1c1, r1c2 = st.columns(2)
+	r1c1.metric("New Requests", new_count)
+	r1c2.metric("Quoted (Devis Sent)", quoted_count)
+
+	r2c1, r2c2 = st.columns(2)
+	r2c1.metric("Scheduled Jobs", scheduled_count)
+	r2c2.metric("Pipeline (TTC)", f"€{pipeline_eur:,.0f}")
 
     # Filter bar
     f1, f2 = st.columns(2)
