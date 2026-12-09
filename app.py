@@ -7,6 +7,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
+from artisan_view import render_artisan_dashboard
 
 import db
 from booking_flow import (
@@ -42,6 +43,20 @@ FALLBACK_MODELS = [
     "gemini-3.5-flash-lite",
 ]
 
+app_mode = st.radio(
+    "Select View",
+    ["🏠 Homeowner Triage", "🔧 Artisan Work-Order View"],
+    horizontal=True,
+    label_visibility="collapsed",
+)
+st.divider()
+
+if app_mode == "🔧 Artisan Work-Order View":
+    render_artisan_dashboard()
+else:
+    # Indent all of your existing Homeowner Triage UI (title, uploader, analysis, booking, tracker) 4 spaces here
+    st.title("LuxFix AI — Video Repair Triage")
+    # ... rest of your existing homeowner code ...
 
 def analyze_video(file_path: str, user_notes: str = "") -> dict:
     uploaded = client.files.upload(file=file_path)

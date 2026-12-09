@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 import streamlit as st
-from artisan_view import render_artisan_dashboard
+
 
 DB_PATH = Path(__file__).parent / "lux_repair.db"
 
@@ -309,17 +309,3 @@ def update_work_order_quote(
             """,
             (status, quote_net_eur, vat_rate, quote_total, artisan_notes, order_id),
         )
-app_mode = st.radio(
-    "Select View",
-    ["🏠 Homeowner Triage", "🔧 Artisan Work-Order View"],
-    horizontal=True,
-    label_visibility="collapsed",
-)
-st.divider()
-
-if app_mode == "🔧 Artisan Work-Order View":
-    render_artisan_dashboard()
-else:
-    # Indent all of your existing Homeowner Triage UI (title, uploader, analysis, booking, tracker) 4 spaces here
-    st.title("LuxFix AI — Video Repair Triage")
-    # ... rest of your existing homeowner code ...
