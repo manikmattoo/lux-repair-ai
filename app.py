@@ -124,7 +124,7 @@ else:
         height=100,
     )
 
-    # 6. Run Gemini analysis and save result + thumbnail in session_state
+   # 6. Run Gemini analysis and save result + thumbnail in session_state
     if video_file and st.button("Analyze Problem", type="primary"):
         with st.spinner("Analyzing video, notes, and Luxembourg trade rules..."):
             thumb_b64 = extract_thumbnail_b64(video_file)
@@ -132,8 +132,10 @@ else:
                 tmp.write(video_file.getvalue())
                 temp_path = tmp.name
 
-          result = analyze_video(temp_path, user_notes)
+            result = analyze_video(temp_path, user_notes)
             os.remove(temp_path)
 
         st.session_state["triage_result"] = result
         st.session_state["triage_thumb"] = thumb_b64
+        st.session_state.pop("selected_offer", None)
+        st.session_state.pop("last_booking_id", None)
